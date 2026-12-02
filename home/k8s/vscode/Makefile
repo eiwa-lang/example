@@ -1,8 +1,8 @@
-IMAGE ?= leodouglas/eiwa-ide:v0.0.110-1
+IMAGE ?= leodouglas/eiwa-ide:v0.0.110-2
 NS ?= vscode
 AUTH_USER ?= admin
 
-.PHONY: image auth apply deploy restart reset-password
+.PHONY: image auth apply deploy restart reset-password add-user reset-user-password
 
 # Rode uma vez (ou a cada mudança no Dockerfile) antes de make deploy.
 image:
@@ -36,3 +36,11 @@ reset-password:
 	  --dry-run=client -o yaml | kubectl apply -f - >/dev/null; \
 	echo "usuario: $(AUTH_USER)"; \
 	echo "senha:   $$pass"
+
+# Ex.: make add-user USER=alice
+add-user:
+	./add-user.sh $(USER)
+
+# Ex.: make reset-user-password USER=alice
+reset-user-password:
+	./add-user.sh --reset $(USER)

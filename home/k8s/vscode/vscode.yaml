@@ -44,7 +44,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: vscode
-          image: leodouglas/eiwa-ide:v0.0.110-1
+          image: leodouglas/eiwa-ide:v0.0.110-2
           imagePullPolicy: Always
           ports:
             - containerPort: 3000
