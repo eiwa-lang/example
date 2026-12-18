@@ -1,0 +1,14 @@
+import { fragment } from "html"
+
+fun unionLesson(): String {
+    return fragment {
+        div(class = "lesson-fragment space-y-3", dataHint = "A closed union fixes its member types at declaration; when over it needs no else and must cover every member.", dataOutput = "goto:https://eiwa.dev\ngoto:https://eiwa.dev\n\n[ok] Closed unions check exhaustiveness at compile time and dispatch serde by a single wrapper key.") {
+            p(text = "Model variants with payloads using a closed union.", class = "text-slate-300")
+            pre(class = "overflow-x-auto border border-white/15 bg-slate-950/80 p-5 text-sm leading-6") {
+                code(class = "language-eiwa") {
+                    write("import { Serializable } from \"std.serde\"\nimport { fromJson } from \"std.json\"\n\ntype Goto(val url: String) : Serializable\ntype Collect(val selector: String) : Serializable\ntype Paginate(val maxPages: Int) : Serializable\n\nunion Step {\n    Goto, Collect, Paginate\n}\n\nfun describe(s: Step): String {\n    return when (s) {\n        is Goto -> \"goto:\" + s.url\n        is Collect -> \"collect:\" + s.selector\n        is Paginate -> \"paginate:\" + s.maxPages.toString()\n    }\n}\n\ninit {\n    val step: Step = Goto(\"https://eiwa.dev\")\n    val back: Step = fromJson<Step>(\"{\\\"goto\\\": {\\\"url\\\": \\\"https://eiwa.dev\\\"}}\")\n    println(describe(step))\n    println(describe(back))\n}")
+                }
+            }
+        }
+    }
+}

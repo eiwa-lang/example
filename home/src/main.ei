@@ -54,6 +54,8 @@ import { platformLesson } from ".fragments.lessons.platform"
 import { leaveLesson } from ".fragments.lessons.leavelesson"
 import { forMap } from ".fragments.lessons.formap"
 import { tryValue } from ".fragments.lessons.tryvalue"
+import { unionLesson } from ".fragments.lessons.unions"
+import { enumValueLesson } from ".fragments.lessons.enumvalues"
 
 fun homePage() = html {
     head {
@@ -250,6 +252,8 @@ fun homePage() = html {
                             button(text = "30 Exit early with leave", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/leavelesson", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
                             button(text = "31 for returns List", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/formap", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
                             button(text = "32 try returns T?", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/tryvalue", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
+                            button(text = "33 Model variants with union", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/unions", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
+                            button(text = "34 Typed enum values", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/enumvalues", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
                         }
                         div(class = "lesson-workspace") {
                             div(id = "lesson-preview", class = "editor", hxGet = "/fragments/lessons/imports", hxTrigger = "load", hxSwap = "innerHTML") {}
@@ -414,5 +418,7 @@ arest(8081) {
         get("/fragments/lessons/leavelesson") { respond(leaveLesson(), HttpStatus.OK, "text/html") }
         get("/fragments/lessons/formap") { respond(forMap(), HttpStatus.OK, "text/html") }
         get("/fragments/lessons/tryvalue") { respond(tryValue(), HttpStatus.OK, "text/html") }
+        get("/fragments/lessons/unions") { respond(unionLesson(), HttpStatus.OK, "text/html") }
+        get("/fragments/lessons/enumvalues") { respond(enumValueLesson(), HttpStatus.OK, "text/html") }
     }
 }

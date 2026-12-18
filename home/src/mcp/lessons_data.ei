@@ -7,7 +7,7 @@ type LessonInfo(
 
 object LessonsData {
     fun list(): String {
-        return "# Eiwa Language Tour - 33 Lessons Index\n\n" +
+        return "# Eiwa Language Tour - 35 Lessons Index\n\n" +
             "01. Import symbols (`import { ... } from \".path\"`)\n" +
             "02. Write without main (Top-level statements & scripting)\n" +
             "03. Sum a list (List<T>, `for (items) { it -> }`)\n" +
@@ -40,7 +40,9 @@ object LessonsData {
             "30. Exit early with leave (`leave`, `leave value`, no `continue`)\n" +
             "31. for returns List (`for` as map/filter, null-skip, `leave value` appends)\n" +
             "32. try returns T? (bare `try` as expression, `runCatching {}.getOrNull()`)\n" +
-            "33. Slice lists (`Slicable`: `slice/skip/take/skipLast/takeLast`)\n"
+            "33. Model variants with union (closed `union`, exhaustive `when` without `else`)\n" +
+            "34. Typed enum values (`enum E: T`, `.value`, scalar `byValue`)\n" +
+            "35. Slice lists (`Slicable`: `slice/skip/take/skipLast/takeLast`)\n"
     }
 
     fun get(query: String): String {
@@ -139,10 +141,13 @@ object LessonsData {
                 "Limits (v1): `val` only (`var` never narrows); reference types only (`Int?`/`Bool?`/`Double?` still need `?.`/`!!`); " +
                 "`while` conditions do not narrow; redundant `?.`/`!!` on a narrowed value warns but passes."
         }
-        if (query == "16" || query == "enum" || query == "union") {
+        if (query == "16" || query == "enum") {
             return "### Lesson 16: Model Variants with Enum\n" +
                 "Enums model discrete variants and state sets.\n\n" +
                 "```kotlin\nenum Status { PENDING, RUNNING, DONE }\n\ninit {\n    val s = Status.RUNNING\n    println(s.name())\n}\n```\n\n" +
+                "Variants can carry a single typed value with `enum E: T` (`Int`, `String`, `Bool`, `Double`, a concrete `type`, or a `contract`): " +
+                "every variant requires `= expr`, access is `.value`, and scalar enums get `byValue(v)?`.\n\n" +
+                "```kotlin\nenum HttpStatus: Int {\n    OK = 200,\n    NOT_FOUND = 404\n}\n\ninit {\n    val s = HttpStatus.NOT_FOUND\n    println(s.value)                  // 404\n    println(HttpStatus.byValue(200))  // OK\n}\n```\n\n" +
                 "When variants carry different payloads, use a closed `union` (members are `Serializable` types, dispatch is a single wrapper key, `when` needs no `else`):\n\n" +
                 "```kotlin\ntype Goto(val url: String) : Serializable\ntype Collect(val selector: String) : Serializable\nunion Step { Goto, Collect }\n\ninit {\n    val s: Step = fromJson<Step>(\"{\\\"goto\\\": {\\\"url\\\": \\\"https://x/\\\"}}\")\n    val label = when (s) {\n        is Goto -> s.url\n        is Collect -> s.selector\n    }\n    println(label)\n}\n```"
         }
@@ -319,8 +324,19 @@ object LessonsData {
                 "val greeting: String = try { fetchName() } ?: \"guest\"\n" +
                 "```"
         }
-        if (query == "33" || query == "slice" || query == "slicing" || query == "skip" || query == "take") {
-            return "### Lesson 33: Slice Lists (Slicable)\n" +
+        if (query == "33" || query == "union") {
+            return "### Lesson 33: Model Variants with Union\n" +
+                "A closed `union` is a fixed sum over concrete `Serializable` member types; a `when` without `else` must cover every member.\n\n" +
+                "```kotlin\ntype Goto(val url: String) : Serializable\ntype Collect(val selector: String) : Serializable\nunion Step { Goto, Collect }\n\ninit {\n    val s: Step = fromJson<Step>(\"{\\\"goto\\\": {\\\"url\\\": \\\"https://x/\\\"}}\")\n    val label = when (s) {\n        is Goto -> s.url\n        is Collect -> s.selector\n    }\n    println(label)\n}\n```"
+        }
+        if (query == "34" || query == "enumvalues" || query == "typedenum" || query == "enum_value") {
+            return "### Lesson 34: Typed Enum Values (`enum E: T`)\n" +
+                "Each variant carries one value of the header type `T` (`Int`, `String`, `Bool`, `Double`, concrete `type` or `contract`); read it via `.value: T`, and scalar enums get `byValue(v): E?`.\n\n" +
+                "```kotlin\nenum HttpStatus: Int {\n    OK = 200,\n    CREATED = 201,\n    NOT_FOUND = 404\n}\n\ninit {\n    println(HttpStatus.NOT_FOUND.value)      // 404\n    println(HttpStatus.byValue(201)!!.name)  // CREATED\n}\n```\n\n" +
+                "Values are evaluated once at startup from literals or constructor calls only (function/method calls and object/global/enum references are rejected); `.name`, `.ordinal`, `toString()` and `when` stay variant-based."
+        }
+        if (query == "35" || query == "slice" || query == "slicing" || query == "skip" || query == "take") {
+            return "### Lesson 35: Slice Lists (Slicable)\n" +
                 "Both `List<T>` and `MutableList<T>` implement `Slicable<T>` (backed by the `Slicing` skill). " +
                 "`slice(start: Int, end: Int)` (`start` inclusive, `end` exclusive, clamped to `[0, size]`) is the primitive; " +
                 "`skip(n)` (Eiwa's name for Kotlin's `drop`), `take(n)`, `skipLast(n)`, `takeLast(n)` delegate to it. " +
@@ -334,6 +350,6 @@ object LessonsData {
                 "}\n" +
                 "```"
         }
-        return "Lesson not found for: $query. Call list_lessons to see all 33 lessons."
+        return "Lesson not found for: $query. Call list_lessons to see all 35 lessons."
     }
 }

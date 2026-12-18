@@ -47,6 +47,7 @@ type Docs() {
     fun section4Strings(): String {
         return "# Section 4: String Escape Sequences, Concatenation & Multiline\n\n" +
             "- Supported escapes: `\\\"`, `\\\\`, `\\n`, `\\r`, `\\t`, `\\b`, `\\'`, `\\$` (literal dollar, no interpolation).\n" +
+            "- **Prefer string templates over `+` concatenation:** `\"Expected \$what at \${token.line}:\${token.col}, got '\${token.lexeme}'\"` instead of `\"Expected \" + what + \" at \" + token.line.toString() + ...`. Templates call `toString()` implicitly and allocate one buffer; use `+` only to join existing strings without interpolation.\n" +
             "- String concatenation (`+`) automatically converts operands to String if they implement `Stringable` (`implement fun toString(): String`).\n\n" +
             "## Multiline (no triple-quote delimiter)\n" +
             "A literal line break inside `\"...\"` is preserved as-is — indentation is kept literally and `\\r\\n` is preserved without normalization:\n" +
@@ -141,6 +142,7 @@ type Docs() {
             "5. **`implement`:** Mandatory keyword inside `type` to implement contract methods or resolve ambiguities.\n" +
             "6. **`union`:** Closed sum over member `type`s (`union Step { Goto, Collect }`). Members must be concrete `Serializable` types; a `when` without `else` must cover every member (missing member = compile error); serialization dispatches on a single wrapper key (`{\"goto\": {...}}`, lowercased member name or `@Alias`).\n\n" +
             "```kotlin\ncontract Named { fun getName(): String }\nskill FormalGreeter : Named { fun greet(): String = \"Hello, \${getName()}\" }\ntype User(val name: String) : Named + FormalGreeter {\n    implement fun getName(): String = name\n}\n```\n\n" +
+            "`this.` is optional inside `type` methods for fields, mutable field writes, and sibling method calls: write `name`, `pos`, `advance()`. Use explicit `this.name` only when a parameter or local variable shadows a field (`this.count = count`).\n\n" +
             "```kotlin\ntype Goto(val url: String) : Serializable\ntype Collect(val selector: String) : Serializable\nunion Step { Goto, Collect }\nval s: Step = fromJson<Step>(\"{\\\"goto\\\": {\\\"url\\\": \\\"https://x/\\\"}}\")\nval label = when (s) {\n    is Goto -> s.url\n    is Collect -> s.selector\n}\n```"
     }
 
@@ -201,7 +203,17 @@ type Docs() {
 
     fun section15Enums(): String {
         return "# Section 15: Enums & Algebraic Data Types\n\n" +
-            "```kotlin\nenum HttpMethod {\n    GET, POST, PUT, DELETE\n}\n\ninit {\n    val m = HttpMethod.GET\n    println(m.name())\n}\n```"
+            "```kotlin\nenum HttpMethod {\n    GET, POST, PUT, DELETE\n}\n\ninit {\n    val m = HttpMethod.GET\n    println(m.name())\n}\n```\n\n" +
+            "### Typed Enum Values (`enum E: T`)\n\n" +
+            "Declare the static type of every variant value with `: T` (`Int`, `String`, `Bool`, `Double`, a concrete non-generic `type`, or a `contract`). " +
+            "Every variant then requires `= expr`; the value is read via `.value: T`, and scalar enums get `E.byValue(v): E?`.\n\n" +
+            "```kotlin\nenum HttpStatus: Int {\n    OK = 200,\n    CREATED = 201,\n    NOT_FOUND = 404\n}\n\ninit {\n    println(HttpStatus.NOT_FOUND.value)      // 404\n    println(HttpStatus.byValue(201)?.name)   // CREATED\n}\n```\n\n" +
+            "Rules (v1): `:` in an enum header is the value type, not a contract implemented by the enum; `=` without a header is an error; " +
+            "values are evaluated once at startup before `object` initializers/user `init` (literals and constructor calls only; " +
+            "function/method calls and references to object/global members, variables and other enums are rejected); `.name`/`.ordinal`/`toString()`/`when`/`==` stay variant-based; " +
+            "no implicit enum↔value conversion; variant names must be unique and duplicate scalar literal values are an error; " +
+            "`byValue` exists only for scalar value types; enums are not `Serializable` in v1. " +
+            "Example with a contract header: `enum Vehicles: Vehicle { BMW = Car(\"BMW\"), CALOY = Bike(1) }` — `Vehicles.BMW.value` is a `Vehicle`."
     }
 
     fun section16Generics(): String {
@@ -371,6 +383,14 @@ type Docs() {
             "8. **Import Syntax:** `import { SymbolA, SymbolB } from \".path.to.module\"` (relative to project root with leading `.`).\n" +
             "9. **Platform Parity (ADR 60):** Platform-specialized `type(\"...\")` and `object(\"...\")` MUST implement contracts. All platform variants sharing a name (including default fallback) MUST implement the exact same contract list. Ad-hoc uncontracted methods are forbidden in specialized declarations. `lib` blocks cannot share duplicate names across platforms (use explicit names like `PosixProcess` and `Win32Process`).\n" +
             "10. **Naming:** `camelCase` for functions/variables/parameters (`pickPort`, `liveConn`), `PascalCase` for `type`/`contract`/`skill`/`object`/`enum` names (`Button`, `Drawable`), `UPPER_SNAKE` for enum variants (`Direction.NORTH`), `snake_case` only for file names and C FFI targets (mapped with `@Alias`)."
+    }
+
+    fun idioms(): String {
+        return "# Eiwa Style & Idioms (non-normative best practices)\n\n" +
+            "These are style suggestions, not strict language rules; both forms compile.\n\n" +
+            "1. **Prefer string templates over `+` concatenation** when embedding values: `\"Expected \$what at \${token.line}:\${token.col}, got '\${token.lexeme}'\"` instead of `\"Expected \" + what + \" at \" + token.line.toString() + ...`. Templates call `toString()` implicitly and allocate one buffer; use `+` only to join existing strings without interpolation.\n" +
+            "2. **Omit redundant `this.`** inside `type` methods for fields, mutable field writes, and sibling method calls (`pos`, `advance()`, `tokens.get(pos)`). Keep explicit `this.name` only when a parameter or local variable shadows a field (`this.count = count`).\n" +
+            "3. **Avoid magic numbers** in library/compiler code: use named constants or typed enums for byte/ABI codes and buffer sizes; `0`/`1`/`-1` are fine when self-evident."
     }
 
     fun stdlib(): String {
@@ -639,7 +659,8 @@ type Docs() {
             "6. **No placeholders.** Samples and test cases are complete, working assertions.\n" +
             "7. **Commands.** `zig build` (compiler, ReleaseSafe default), `zig build test` (Zig unit tests), " +
             "`./bin/eiwac run|build|test` (Eiwa programs / native suite). The roadmap lives in `docs/roadmap.md`; " +
-            "ADRs in `docs/decisions.md` (read before changing a decided pattern). Check `docs/roadmap.md` for phase status."
+            "ADRs in `docs/decisions.md` (read before changing a decided pattern). Check `docs/roadmap.md` for phase status.\n" +
+            "8. **No magic numbers.** Use named constants or typed enums for ASCII/byte codes, ABI/LLVM codes and buffer sizes; literal `0`/`1`/`-1` only when self-evident (index start, reset, sign)."
     }
 
     fun changelog(): String {
@@ -660,7 +681,7 @@ type Docs() {
             "- Server image builds on `eiwac/eiwa:v0.0.93`; std sources served are that toolchain's `src/std` snapshot.\n" +
             "- Since MCP 1.1.0 the runtime image vendors that snapshot at `/app/std` (fallback when no toolchain is on PATH).\n\n" +
             "## MCP 1.0.0\n" +
-            "- Initial catalog: lessons (33), examples, doc topics (overview … cli), per-module std summaries (26), " +
+            "- Initial catalog: lessons (35), examples, doc topics (overview … cli), per-module std summaries (26), " +
             "resources `eiwa://spec/*`, prompts (`eiwa_expert`, `port_kotlin`, `explain_concept`)."
     }
 
@@ -672,6 +693,7 @@ type Docs() {
             "- `platform-parity` — Platform parity and cross-compilation\n" +
             "- `coroutines` — Stackless coroutines (task/await)\n" +
             "- `syntax-rules` — Syntax rules and restrictions\n" +
+            "- `idioms` — Non-normative style and best practices (string templates, implicit this, no magic numbers)\n" +
             "- `stdlib` — Standard library modules\n" +
             "- `annotations` — User annotations (@X + Annotable)\n" +
             "- `arest` — arest server reference (handlers, ApplicationCall API, testing)\n" +
@@ -718,6 +740,9 @@ type Docs() {
         }
         if (query == "syntax-rules") {
             return syntaxRules()
+        }
+        if (query == "idioms" || query == "style" || query == "best-practices" || query == "bestpractices" || query == "practices") {
+            return idioms()
         }
         if (query == "stdlib") {
             return stdlib()

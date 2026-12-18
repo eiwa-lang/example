@@ -23,7 +23,8 @@ fun setupMcp(server: ArestBuilder) {
             "7. Verbatim std sources (exact signatures, defaults, overloads, generics, platform variants, lib blocks) via get_std_source; " +
             "symbol lookup via search_std (top-level declarations rank first); snippet type-checking via check_snippet (best-effort, needs a toolchain).\n" +
             "8. Deep topics via get_doc_topic: ffi (lib/Pointer/GC/Stdin), toolchain (eiwac flags, eiwa.yaml, module resolution), " +
-            "tests (*_test.ei, *_xfail_test.ei), project-conventions (contributor rules), changelog (versions)."
+            "tests (*_test.ei, *_xfail_test.ei), project-conventions (contributor rules), changelog (versions).\n" +
+            "9. Read get_syntax_rules for strict syntax rules and get_doc_topic(\"idioms\") for non-normative style suggestions (string templates, implicit this, no magic numbers) before writing or editing Eiwa code."
         )
 
         // Resources
@@ -217,7 +218,7 @@ fun setupMcp(server: ArestBuilder) {
         }
 
         tool("get_doc_topic", description = "Get a documentation section", arguments = [
-            Argument("topic", JsonType.STRING, "Documentation section (overview, type-system, platform-parity, coroutines, syntax-rules, stdlib, annotations, arest, cli, ffi, toolchain, tests, project-conventions, changelog)", true),
+            Argument("topic", JsonType.STRING, "Documentation section (overview, type-system, platform-parity, coroutines, syntax-rules, idioms, stdlib, annotations, arest, cli, ffi, toolchain, tests, project-conventions, changelog)", true),
             Argument("section", JsonType.STRING, "Alias for topic (kept for compatibility)", false)
         ]) {
             val topic = hasArgument("topic") ? argument("topic")!!.asString() : (hasArgument("section") ? argument("section")!!.asString() : "overview")
@@ -236,7 +237,7 @@ fun setupMcp(server: ArestBuilder) {
             respond(Docs.getSection(section))
         }
 
-        tool("get_syntax_rules") {
+        tool("get_syntax_rules", description = "Strict Eiwa syntax rules that break compilation if ignored (read before writing or editing Eiwa)") {
             respond(Docs.syntaxRules())
         }
 
