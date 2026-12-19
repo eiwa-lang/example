@@ -2,11 +2,11 @@ import { fragment } from "html"
 
 fun collections(): String {
     return fragment {
-        div(class = "lesson-fragment space-y-3", dataHint = "The [1, 2, 3] syntax creates a List. For mutation, use .mut().", dataOutput = "10\n\n[ok] Loops are straightforward and the list remains immutable during reads.") {
-            p(text = "Iterate through an immutable List using for.", class = "text-slate-300")
+        div(class = "lesson-fragment space-y-3", dataHint = "The [1, 2, 3] syntax creates a List. Use .asReversed() for a lazy zero-copy reverse view that for iterates from the end.", dataOutput = "10\n[4, 3, 2, 1]\n0:4\n1:3\n2:2\n3:1\n\n[ok] asReversed() is a live, zero-copy view and for iterates it from the end.") {
+            p(text = "Iterate through an immutable List using for, and reverse it without copying with asReversed().", class = "text-slate-300")
             pre(class = "overflow-x-auto border border-white/15 bg-slate-950/80 p-5 text-sm leading-6") {
                 code(class = "language-eiwa") {
-                    write("val numbers = [1, 2, 3, 4]\nvar total = 0\n\nfor (numbers) {\n    total = total + it\n}\n\nprint(total)")
+                    write("val numbers = [1, 2, 3, 4]\nvar total = 0\n\nfor (numbers) {\n    total = total + it\n}\nprintln(total)\n\nval reversed = numbers.asReversed()\nprintln(reversed)\nfor (reversed) { i, n ->\n    println(\"\$i:\$n\")\n}")
                 }
             }
         }

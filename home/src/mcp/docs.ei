@@ -39,6 +39,7 @@ type Docs() {
             "  - `for (numbers) { sum = sum + it }` (implicit `it`)\n" +
             "  - `for (numbers) { n -> product = product * n }` (named param)\n" +
             "  - `for (numbers) { idx, n -> println(\"\$idx: \$n\") }` (index & item)\n" +
+            "  - `for (numbers.asReversed()) { idx, n -> ... }` (lazy zero-copy reverse view; logical index 0 is the last element)\n" +
             "- `while (cond) { ... }`\n" +
             "- Higher-order loops: `repeat(count) { it -> ... }`, `loop { ... }` (infinite), `retry(times) { attempt -> ... }`.\n" +
             "- No `continue` in Eiwa: `leave` always exits the loop entirely; skipping an iteration is written with `if`/`else`. In `repeat`/`loop` (both `@Embed`), bare `leave` ends the whole loop and `leave v` delivers `v` as the call value (`T?`, `null` on completion)."
@@ -105,6 +106,7 @@ type Docs() {
             "- `MutableMap<K, V>`: `map.mut()` with `m[\"key\"] = val`\n" +
             "- `Set<T>` / `MutableSet<T>`: Unique elements container\n" +
             "- **Immutability Conversion (O(1)):** `.mut()` (wraps mutably) and `.freeze()` (locks as immutable snapshot).\n" +
+            "- **Reverse view:** `list.asReversed()` / `mutableList.asReversed()` return `ReversedList<T>`, a lazy zero-copy live view (`size()`, `get(i)`/`[i]`, `isEmpty()`, `isNotEmpty()`, `toString()`). `for (list.asReversed()) { i, x -> ... }` iterates from last to first with logical index 0 at the original end; `leave`/`return`, nested loops and value-collecting `for` work normally. Mutations to a `MutableList` are visible through its view.\n" +
             "- **Slicing (`Slicable<T>`, both `List` and `MutableList` receivers, always returns a NEW `List<T>`):** " +
             "`slice(start: Int, end: Int)` (`start` inclusive, `end` exclusive, clamped to `[0, size]`), " +
             "`skip(n)` (Eiwa's name for Kotlin's `drop`), `take(n)`, `skipLast(n)`, `takeLast(n)`.\n" +
@@ -390,7 +392,9 @@ type Docs() {
             "These are style suggestions, not strict language rules; both forms compile.\n\n" +
             "1. **Prefer string templates over `+` concatenation** when embedding values: `\"Expected \$what at \${token.line}:\${token.col}, got '\${token.lexeme}'\"` instead of `\"Expected \" + what + \" at \" + token.line.toString() + ...`. Templates call `toString()` implicitly and allocate one buffer; use `+` only to join existing strings without interpolation.\n" +
             "2. **Omit redundant `this.`** inside `type` methods for fields, mutable field writes, and sibling method calls (`pos`, `advance()`, `tokens.get(pos)`). Keep explicit `this.name` only when a parameter or local variable shadows a field (`this.count = count`).\n" +
-            "3. **Avoid magic numbers** in library/compiler code: use named constants or typed enums for byte/ABI codes and buffer sizes; `0`/`1`/`-1` are fine when self-evident."
+            "3. **Avoid magic numbers** in library/compiler code: use named constants or typed enums for byte/ABI codes and buffer sizes; `0`/`1`/`-1` are fine when self-evident.\n" +
+            "4. **Prefer collection loops over manual counters when equivalent:** Do not write `var i = 0; while (i < xs.size()) { ... xs.get(i) ... i = i + 1 }` when `for (xs) { item -> ... }`, `for (xs) { idx, item -> ... }`, or `repeat(count) { i -> ... }` expresses the same iteration. Keep a `while` with an index when it needs early exit or reverse traversal (e.g. searching scopes from innermost to outermost) or when the condition is a cursor such as `while (!atEnd())`; never replace an early-exit search with a full scan just to remove a counter.\n" +
+            "5. **Prefer `loop { ... }` over `while (true) { ... }`** for intentionally unbounded loops that exit via `leave`/`return`; use `while (condition)` when the condition is meaningful."
     }
 
     fun stdlib(): String {
@@ -544,7 +548,7 @@ type Docs() {
 
     fun ffi(): String {
         return "# FFI in Depth (lib blocks, platform libs, Pointer/GC rules, Stdin)\n\n" +
-            "Companion to the `platform-parity` topic (contract parity rules) and lesson 19 (first `@Header` contact). " +
+            "Companion to the `platform-parity` topic (contract parity rules) and lesson 32 (first `@Header` contact). " +
             "This topic covers the mechanics: how `lib` blocks bind C, and how to move memory safely across the boundary.\n\n" +
             "## 1. lib blocks and annotations\n" +
             "- `lib Name { ... }`: one named C-binding scope. Names must be UNIQUE across platforms " +
@@ -556,7 +560,7 @@ type Docs() {
             "- `@Alias(\"c_name\")`: maps the Eiwa name to the C symbol " +
             "(`@Alias(\"sprintf\") fun sprintfInt(...)`, `@Alias(\"eiwa_stdin\") fun stdinStream()`).\n" +
             "- `@Link(\"kernel32\")`: extra system library on that platform.\n" +
-            "- `@CFunction fun name(...)`: marks a `lib` member as a plain C function (lesson 19 pattern).\n" +
+            "- `@CFunction fun name(...)`: marks a `lib` member as a plain C function (lesson 32 pattern).\n" +
             "- Platform `object(\"posix\")` / `object(\"windows\")` wrappers MUST implement the same `contract` list " +
             "(no ad-hoc public methods) — see `platform-parity`.\n\n" +
             "```kotlin\n@Header(\"<unistd.h>\")\nlib(\"posix\") PosixIds {\n    fun getpid(): Int\n}\n\n@Header(\"<windows.h>\")\n@Link(\"kernel32\")\nlib(\"windows\") Win32Ids {\n    fun GetCurrentProcessId(): Int\n}\n\ncontract PidContract {\n    fun pid(): Int\n}\n\nobject(\"posix\") Pid : PidContract {\n    implement fun pid(): Int = PosixIds.getpid()\n}\n\nobject(\"windows\") Pid : PidContract {\n    implement fun pid(): Int = Win32Ids.GetCurrentProcessId()\n}\n```\n\n" +
@@ -676,12 +680,12 @@ type Docs() {
             "- `get_std_module` now also serves the previously missing `string` module (27 total).\n" +
             "- New examples: `cli`, `ffi`, `lsp`.\n" +
             "- Compat notes: `get_doc_topic(\"testing\")` still returns the arest reference (use `tests` for the runner); " +
-            "`\"cinterop\"` still returns lesson 19 (use `ffi` for depth).\n\n" +
+            "`\"cinterop\"` still returns lesson 32 (use `ffi` for depth).\n\n" +
             "## Toolchain pin\n" +
             "- Server image builds on `eiwac/eiwa:v0.0.93`; std sources served are that toolchain's `src/std` snapshot.\n" +
             "- Since MCP 1.1.0 the runtime image vendors that snapshot at `/app/std` (fallback when no toolchain is on PATH).\n\n" +
             "## MCP 1.0.0\n" +
-            "- Initial catalog: lessons (35), examples, doc topics (overview … cli), per-module std summaries (26), " +
+            "- Initial catalog: lessons (34), examples, doc topics (overview … cli), per-module std summaries (26), " +
             "resources `eiwa://spec/*`, prompts (`eiwa_expert`, `port_kotlin`, `explain_concept`)."
     }
 

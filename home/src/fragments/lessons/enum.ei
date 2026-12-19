@@ -2,11 +2,11 @@ import { fragment } from "html"
 
 fun enumTypes(): String {
     return fragment {
-        div(class = "lesson-fragment space-y-3", dataHint = "Every enum variant is a compile-time constant with synthesized name, ordinal, and values().", dataOutput = "NORTH 0\nNORTH\n\n[ok] Enum variants are closed sets and match exhaustively in when.") {
-            p(text = "Define a strongly typed set of constants and pattern-match on it.", class = "text-slate-300")
+        div(class = "lesson-fragment space-y-3", dataHint = "Unit enum variants expose name/ordinal and match exhaustively with when; typed enums (enum E: T) add .value and scalar byValue.", dataOutput = "NORTH 0\nnorth\n404\nCREATED\nOK:200\n\n[ok] Enum variants are closed sets, and typed enums pair each variant with a value of T.") {
+            p(text = "Define a strongly typed set of constants, optionally carrying typed values, and pattern-match on it.", class = "text-slate-300")
             pre(class = "overflow-x-auto border border-white/15 bg-slate-950/80 p-5 text-sm leading-6") {
                 code(class = "language-eiwa") {
-                    write("enum Direction { NORTH, EAST, SOUTH, WEST }\n\nval d = Direction.NORTH\nprint(\"\${d.name} \${d.ordinal}\")\n\nwhen (d) {\n    Direction.EAST -> print(\"east\")\n    else -> print(\"north\")\n}")
+                    write("enum Direction { NORTH, EAST, SOUTH, WEST }\n\nenum HttpStatus: Int {\n    OK = 200,\n    CREATED = 201,\n    NOT_FOUND = 404\n}\n\ninit {\n    val d = Direction.NORTH\n    println(\"\${d.name} \${d.ordinal}\")\n    when (d) {\n        Direction.EAST -> println(\"east\")\n        else -> println(\"north\")\n    }\n    val s = HttpStatus.NOT_FOUND\n    println(s.value)\n    println(HttpStatus.byValue(201)!!.name)\n    println(\"\${HttpStatus.OK}:\${HttpStatus.OK.value}\")\n}")
                 }
             }
         }

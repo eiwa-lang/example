@@ -55,7 +55,6 @@ import { leaveLesson } from ".fragments.lessons.leavelesson"
 import { forMap } from ".fragments.lessons.formap"
 import { tryValue } from ".fragments.lessons.tryvalue"
 import { unionLesson } from ".fragments.lessons.unions"
-import { enumValueLesson } from ".fragments.lessons.enumvalues"
 
 fun homePage() = html {
     head {
@@ -220,43 +219,42 @@ fun homePage() = html {
                     div(class = "section-heading") { h2(text = "Eiwa language tour") p(text = "Choose a lesson, inspect its code, and view its expected output.") }
                     div(class = "lesson-layout") {
                         div(class = "tab-list lesson-list", id = "lesson-tabs") {
-                            button(text = "01 Import symbols", class = "tab-button active lesson-tab", hxGet = "/fragments/lessons/imports", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
-                            button(text = "02 Write without main", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/toplevel", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
-                            button(text = "03 Sum a list", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/collections", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
-                            button(text = "04 Repeat and loops", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/loops", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
-                            button(text = "05 Escape sequences", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/strings", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
-                            button(text = "06 Avoid unsafe null", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/nullsafety", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
-                            button(text = "07 Exceptions", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/exceptions", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
-                            button(text = "08 Create maps", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/maps", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
-                            button(text = "09 Use ternary", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/ternary", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
-                            button(text = "10 Overload +", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/operators", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
-                            button(text = "11 Standardize branches", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/when", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
-                            button(text = "12 Compose types and objects", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/compositionobject", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
-                            button(text = "13 Run tasks", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/tasks", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
-                            button(text = "14 Serialize without reflection", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/serialization", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
-                            button(text = "15 Narrow contracts with casts", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/smartcast", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
-                            button(text = "16 Model variants with enum", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/enum", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
-                            button(text = "17 Write once with generics", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/generics", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
-                            button(text = "18 Chain with scope functions", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/scopefunc", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
-                            button(text = "19 Talk to native C", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/cinterop", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
-                            button(text = "20 Build, then freeze", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/mutability", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
-                            button(text = "21 Generate unique IDs", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/uuid", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
-                            button(text = "22 Manage money", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/money", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
-                            button(text = "23 Work with epoch time", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/time", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
-                            button(text = "24 Sortable ULIDs", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/ulid", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
-                            button(text = "25 Structured logging", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/logging", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
-                            button(text = "26 Environment & .env", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/env", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
-                            button(text = "27 Random & collections", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/random", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
-                            button(text = "28 Extension functions", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/extensions", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
-                            button(text = "29 Platform parity", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/platform", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
-                            button(text = "30 Exit early with leave", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/leavelesson", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
-                            button(text = "31 for returns List", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/formap", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
-                            button(text = "32 try returns T?", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/tryvalue", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
-                            button(text = "33 Model variants with union", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/unions", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
-                            button(text = "34 Typed enum values", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/enumvalues", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
+                            button(text = "01 Write without main", class = "tab-button active lesson-tab", hxGet = "/fragments/lessons/toplevel", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
+                            button(text = "02 Import symbols", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/imports", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
+                            button(text = "03 Use ternary", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/ternary", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
+                            button(text = "04 Create maps", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/maps", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
+                            button(text = "05 Sum a list", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/collections", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
+                            button(text = "06 Escape sequences", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/strings", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
+                            button(text = "07 Standardize branches", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/when", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
+                            button(text = "08 Generate unique IDs", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/uuid", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
+                            button(text = "09 Sortable ULIDs", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/ulid", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
+                            button(text = "10 Random & collections", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/random", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
+                            button(text = "11 Structured logging", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/logging", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
+                            button(text = "12 Environment & .env", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/env", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
+                            button(text = "13 Repeat and loops", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/loops", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
+                            button(text = "14 Chain with scope functions", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/scopefunc", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
+                            button(text = "15 Serialize without reflection", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/serialization", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
+                            button(text = "16 Extension functions", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/extensions", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
+                            button(text = "17 Avoid unsafe null", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/nullsafety", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
+                            button(text = "18 Model variants with enum", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/enum", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
+                            button(text = "19 Write once with generics", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/generics", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
+                            button(text = "20 Work with epoch time", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/time", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
+                            button(text = "21 Exceptions", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/exceptions", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
+                            button(text = "22 Overload +", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/operators", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
+                            button(text = "23 try returns T?", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/tryvalue", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
+                            button(text = "24 Run tasks", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/tasks", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
+                            button(text = "25 Manage money", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/money", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
+                            button(text = "26 Exit early with leave", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/leavelesson", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
+                            button(text = "27 for returns List", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/formap", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
+                            button(text = "28 Narrow contracts with casts", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/smartcast", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
+                            button(text = "29 Build, then freeze", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/mutability", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
+                            button(text = "30 Compose types and objects", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/compositionobject", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
+                            button(text = "31 Model variants with union", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/unions", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
+                            button(text = "32 Talk to native C", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/cinterop", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
+                            button(text = "33 Platform parity", class = "tab-button lesson-tab", hxGet = "/fragments/lessons/platform", hxTarget = "#lesson-preview", hxSwap = "innerHTML")
                         }
                         div(class = "lesson-workspace") {
-                            div(id = "lesson-preview", class = "editor", hxGet = "/fragments/lessons/imports", hxTrigger = "load", hxSwap = "innerHTML") {}
+                            div(id = "lesson-preview", class = "editor", hxGet = "/fragments/lessons/toplevel", hxTrigger = "load", hxSwap = "innerHTML") {}
                             button(text = "Show expected output", id = "run-lesson", class = "btn btn-primary")
                             div(class = "output-grid") {
                                 div(class = "output-panel") { h3(text = "Expected output")  pre(text = "Choose a lesson, then click Show output.", id = "lesson-output", class = "expected") }
@@ -419,6 +417,5 @@ arest(8081) {
         get("/fragments/lessons/formap") { respond(forMap(), HttpStatus.OK, "text/html") }
         get("/fragments/lessons/tryvalue") { respond(tryValue(), HttpStatus.OK, "text/html") }
         get("/fragments/lessons/unions") { respond(unionLesson(), HttpStatus.OK, "text/html") }
-        get("/fragments/lessons/enumvalues") { respond(enumValueLesson(), HttpStatus.OK, "text/html") }
     }
 }
